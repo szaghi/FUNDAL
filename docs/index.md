@@ -96,9 +96,9 @@ features:
       width: 48
       height: 48
     title: Several devices with MPI
-    details: "mpih_object initializes MPI, binds each rank to a device of its node and wraps barriers, timing and aborts."
+    details: "FUNDAL itself is MPI-free: split the node communicator with your MPI (bare calls or your handler), then dev_init(local_rank=node_rank) gives each rank a device of its node."
     link: /reference/mpi
-    linkText: MPI handler
+    linkText: MPI
   - icon:
       light: /icons/multi-licensed.svg
       dark: /icons/multi-licensed-dark.svg

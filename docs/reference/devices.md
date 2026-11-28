@@ -35,8 +35,9 @@ Call it once, before allocating; it can be called again (OpenACC is initialized 
   `devtype` (OpenACC) or `devs_number` (OpenMP) are not set.
 - The environment variables are read case-insensitively. `require_device` is ignored in the CPU mode, where `ierr` is
   always 0.
-- In an MPI code use [`mpih_object%initialize`](./mpi#initialize), which computes the local rank, or pass it yourself;
-  setting `mydev` and calling `dev_set_device_num` by hand skips the fallback detection.
+- In an MPI code pass the rank of the process among the ranks of its node, from `MPI_COMM_SPLIT_TYPE` with
+  `MPI_COMM_TYPE_SHARED` or from your MPI handler (see [MPI](./mpi)); setting `mydev` and calling `dev_set_device_num`
+  by hand skips the fallback detection.
 
 ### Host fallback {#host-fallback}
 

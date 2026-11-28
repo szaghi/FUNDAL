@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 Versions follow [Semantic Versioning](https://semver.org/).
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+### Changed
+- **mpih**: Remove fundal_mpih_object and local_comm: FUNDAL no longer uses MPI; split the node communicator with
+  `MPI_COMM_SPLIT_TYPE(MPI_COMM_WORLD, MPI_COMM_TYPE_SHARED, ...)` (or your MPI handler), then call
+  `dev_init(local_rank=node_rank)` ⚠ BREAKING CHANGE
+
+
 ## [2.2.1] — 2026-10-06
 ### Fixed
 - **registry**: List live allocations in address order

@@ -4,14 +4,15 @@ title: MPI
 
 # MPI
 
-These recipes use `mpih_object` from `fundal_mpih_object` (build FUNDAL with `MPI=1` or an `mpi` FoBiS mode) and run on
-2 ranks. They print from rank 0 only.
+These recipes use bare MPI calls (the `mpi` module, programs compiled with `mpif90`) next to FUNDAL, which does not use
+MPI itself; an MPI handler of your own, such as [HERALD](https://github.com/szaghi/HERALD), works the same way. They run
+on 2 ranks and print from rank 0 only.
 
 [[toc]]
 
 ## One device per rank
 
-Initialize MPI and give each rank of a node its own device.
+Initialize MPI, split the ranks of each node (`MPI_COMM_TYPE_SHARED`) and give `dev_init` the rank among them.
 
 <<< @/examples/snippets/mpi-init.F90{fortran}
 
@@ -23,8 +24,8 @@ The documentation runs on the host, which is one device: both ranks get device 0
 devices 0 and 1, `mod(local_rank, devs_number)`.
 
 ::: warning
-`local_comm` is set only by `initialize(do_device_init=.true.)`. To forbid the host fallback on every rank, pass
-`require_device=.true.` to `initialize`: a rank without a device then stops.
+To forbid the host fallback on every rank, pass `require_device=.true.` to `dev_init`: a rank without a device then
+stops (or gets `FUNDAL_ERR_NO_DEVICE` through `ierr`, to call `MPI_ABORT` yourself).
 :::
 
 ## A global sum of device results

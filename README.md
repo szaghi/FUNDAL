@@ -18,7 +18,7 @@
 
 | 🔀 **One API, three builds**<br>OpenACC, OpenMP offload or the compile-time CPU mode, chosen by a macro: the same `dev_*` calls | 🧱 **Structured memory**<br>Device arrays as Fortran pointers: `dev_alloc`, `dev_free`, `dev_memcpy_*`, custom bounds | 📦 **Unstructured memory**<br>Host allocatables mapped to the device: `dev_alloc_unstr`, `dev_memcpy_*_unstr` | 🔄 **Allocate and copy**<br>`dev_assign_to/from_device`, transposed copies, `dev_alloc_replace` |
 |:---:|:---:|:---:|:---:|
-| 🧩 **Portable kernels**<br>`fundal.H` macros: one loop, an OpenACC and an OpenMP directive | 🛑 **No silent host fallback**<br>`dev_init(require_device=.true.)`, `dev_is_host_fallback` | 🔎 **Allocation registry**<br>Frees on the right device, catches double frees, `dev_alloc_report` finds leaks | 🌐 **MPI multi-device**<br>`mpih_object`: one device per rank |
+| 🧩 **Portable kernels**<br>`fundal.H` macros: one loop, an OpenACC and an OpenMP directive | 🛑 **No silent host fallback**<br>`dev_init(require_device=.true.)`, `dev_is_host_fallback` | 🔎 **Allocation registry**<br>Frees on the right device, catches double frees, `dev_alloc_report` finds leaks | 🌐 **MPI multi-device**<br>One device per rank with any MPI: split the node, `dev_init(local_rank=node_rank)` |
 
 >#### [Documentation](https://szaghi.github.io/FUNDAL/)
 > The [FUNDAL website](https://szaghi.github.io/FUNDAL/) has a tutorial, a cookbook and the reference of every
@@ -91,7 +91,6 @@ bash scripts/run_tests.sh                  # run the tests built into exe/
 
 ```bash
 make COMPILER=nvf BACKEND=oac GPU=cc89     # build/nvf-oac/libfundal.a and build/nvf-oac/mod/
-make COMPILER=gnu BACKEND=oac MPI=1        # also the MPI handler, compiled by mpif90
 ```
 
 `COMPILER=gnu|nvf|ifx|amd`, `BACKEND=none|oac|omp`.
@@ -99,7 +98,7 @@ make COMPILER=gnu BACKEND=oac MPI=1        # also the MPI handler, compiled by m
 ### CMake
 
 ```bash
-cmake -B build -DFUNDAL_BACKEND=oac        # none|oac|omp; -DCMAKE_Fortran_COMPILER=nvfortran|ifx|amdflang, -DFUNDAL_MPI=ON
+cmake -B build -DFUNDAL_BACKEND=oac        # none|oac|omp; -DCMAKE_Fortran_COMPILER=nvfortran|ifx|amdflang; MPI test: -DFUNDAL_MPI=ON
 cmake --build build && ctest --test-dir build
 cmake --install build --prefix <prefix>    # then find_package(FUNDAL) and link FUNDAL::fundal
 ```
@@ -107,7 +106,7 @@ cmake --install build --prefix <prefix>    # then find_package(FUNDAL) and link 
 ### fpm
 
 ```bash
-fpm build                                              # compile-time CPU mode (no MPI handler)
+fpm build                                              # compile-time CPU mode
 fpm build --flag "-DDEV_OAC -DCOMPILER_GNU -fopenacc"  # gfortran + OpenACC
 ```
 
@@ -125,8 +124,8 @@ It installs the latest release into `~/.local` with the build system you choose 
 (`--build fobis|fpm|cmake|make`: a menu asks when you do not say), one install per compiler
 (`lib/fundal/<compiler>-<version>/`, `include/fundal/<compiler>-<version>/`, with `fundal.H` next to the modules), and
 makes it usable through pkg-config (`pkg-config --cflags --libs fundal`, with
-`PKG_CONFIG_PATH=$HOME/.local/lib/pkgconfig`). It builds the compile-time CPU mode with gfortran (no device backend, no
-MPI handler): for a device build or another compiler, build FUNDAL as below. Pass options after `bash -s --`, e.g.
+`PKG_CONFIG_PATH=$HOME/.local/lib/pkgconfig`). It builds the compile-time CPU mode with gfortran (no device backend):
+for a device build or another compiler, build FUNDAL as below. Pass options after `bash -s --`, e.g.
 `... | bash -s -- --build cmake --prefix /opt/fundal`; `--help` lists them all, `--uninstall` removes the install.
 The installer is FoBiS's ([One-line installer](https://szaghi.github.io/FoBiS/cookbook/installer)).
 

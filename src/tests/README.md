@@ -29,8 +29,9 @@ some tests include.
 
 Subdirectories:
 
-- `mpi/fundal_mpi_dev_alloc_test.F90`: device memory and MPI transfers on 2 ranks, through `mpih_object`; built only by
-  the `mpi` modes (`fundal-test-oac-mpi-nvf`, `-oac-mpi-gnu`, `-omp-mpi-ifx`, `-omp-mpi-amd`).
+- `mpi/fundal_mpi_dev_alloc_test.F90`: device memory and MPI transfers on 2 ranks, one device per rank (bare MPI: the
+  node communicator from `MPI_COMM_SPLIT_TYPE`, then `dev_init(local_rank=node_rank)`); built only by the `mpi` modes
+  (`fundal-test-oac-mpi-nvf`, `-oac-mpi-gnu`, `-omp-mpi-ifx`, `-omp-mpi-amd`) and by CMake with `-DFUNDAL_MPI=ON`.
 - `laplace/`: a profiling case study (the Laplace example of the OpenACC documentation): `fundal_laplace_baseline`
   (serial), `fundal_laplace_dev_inline` (kernels inline), `fundal_laplace_dev_routine` (kernels in a module).
 - `precision/`: a WENO5 mixed-precision benchmark, see its [README](precision/README.md).

@@ -48,8 +48,6 @@ Without `ierr`, some errors stop the program. Messages go to standard error.
 | `dev_memcpy_*` without `ierr`, OpenMP copy failed (policy `warn` or `error`) | `FUNDAL error: dev_memcpy_to_device: the device runtime reported a failed copy` | `error stop 'FUNDAL: device copy failed'` |
 | `dev_alloc` on OpenACC with a `dev_id` that is not the current device | `FUNDAL warning: dev_alloc: dev_id=... is not used by the OpenACC backend, ...` | none |
 | `dev_assign_to_device` without `ierr`, `dst` not reallocated | `FUNDAL error: dev_assign_to_device: <dev_error_message of the code>`: 101 (allocation failed) or, under policy `error`, 103 (`dst` not allocated by FUNDAL: nothing freed, nothing allocated) | `error stop 'FUNDAL: dev_assign_to_device failed'` |
-| `mpih_object%error_stop` | `<myrankstr>error stop <msg>` | `MPI_Finalize`, `stop 1` |
-| `mpih_object%abort` | `<myrankstr>abort <msg>` | `MPI_Abort` |
 
 ## Registry policies
 

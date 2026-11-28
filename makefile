@@ -8,7 +8,7 @@
 #   make COMPILER=nvf BACKEND=oac GPU=cc89    # nvfortran + OpenACC (GPU: compute capability, e.g. cc80, cc90)
 #   make COMPILER=ifx BACKEND=omp             # Intel ifx + OpenMP offload (spir64)
 #   make COMPILER=amd BACKEND=omp GPU=gfx90a  # AMD flang + OpenMP offload (needs a ROCm environment)
-#   make ... MPI=1                            # also build fundal_mpih_object with the MPI wrapper ($(MPIFC))
+#   make ... FC=mpif90                        # compile with another command, e.g. the MPI wrapper an MPI program uses
 #   make ... tests                            # build the unit tests of src/tests (not laplace/, precision/, mpi/)
 #   make ... clean                            # remove the build directory of the selected configuration
 #
@@ -20,12 +20,10 @@
 
 COMPILER ?= gnu
 BACKEND  ?= none
-MPI      ?= 0
 
 # compiler templates (keep in sync with the fobos [template-*] sections)
 ifeq ($(COMPILER),gnu)
    FC_DEF   = gfortran
-   MPIFC   ?= mpif90
    MODFLAG  = -J
    CPPFLAGS = -cpp -DCOMPILER_GNU
    FFLAGS  ?= -O2
@@ -35,7 +33,6 @@ ifeq ($(COMPILER),gnu)
    endif
 else ifeq ($(COMPILER),nvf)
    FC_DEF   = nvfortran
-   MPIFC   ?= mpif90
    MODFLAG  = -module
    CPPFLAGS = -cpp -DCOMPILER_NVF
    FFLAGS  ?= -fast
@@ -46,7 +43,6 @@ else ifeq ($(COMPILER),nvf)
    endif
 else ifeq ($(COMPILER),ifx)
    FC_DEF   = ifx
-   MPIFC   ?= mpiifx
    MODFLAG  = -module
    CPPFLAGS = -fpp
    FFLAGS  ?= -O2
@@ -57,7 +53,6 @@ else ifeq ($(COMPILER),ifx)
    endif
 else ifeq ($(COMPILER),amd)
    FC_DEF   = amdflang
-   MPIFC   ?= mpif90
    MODFLAG  = -J
    CPPFLAGS = -cpp
    FFLAGS  ?= -O2
@@ -78,9 +73,6 @@ endif
 ifeq ($(filter $(BACKEND),none oac omp),)
    $(error unknown BACKEND=$(BACKEND): use none, oac or omp)
 endif
-ifeq ($(MPI),1)
-   FC := $(MPIFC)
-endif
 
 BUILD = build/$(COMPILER)-$(BACKEND)
 DOBJ  = $(BUILD)/obj
@@ -93,9 +85,6 @@ COMPILE = $(FC) $(CPPFLAGS) $(FFLAGS) $(OFFLOAD) -Isrc/lib $(MODFLAG) $(DMOD) -c
 LIBMODS = fundal_env fundal_utilities fundal_registry fundal_transpose_array fundal_dev_handling \
           fundal_dev_alloc fundal_dev_free fundal_dev_alloc_replace fundal_dev_alloc_unstructured \
           fundal_dev_free_unstructured fundal_dev_memcpy fundal_dev_memcpy_unstructured fundal_dev_assign fundal
-ifeq ($(MPI),1)
-   LIBMODS += fundal_mpih_object
-endif
 LIBOBJS = $(addprefix $(DOBJ)/,$(addsuffix .o,$(LIBMODS)))
 COMMON  = src/lib/fundal.H $(wildcard src/lib/*.INC)
 
@@ -108,8 +97,7 @@ $(DOBJ)/fundal_dev_memcpy.o:        $(DOBJ)/fundal_env.o $(DOBJ)/fundal_registry
                                     $(DOBJ)/fundal_utilities.o
 $(DOBJ)/fundal_dev_assign.o:        $(DOBJ)/fundal_dev_alloc.o $(DOBJ)/fundal_dev_alloc_replace.o $(DOBJ)/fundal_dev_free.o \
                                     $(DOBJ)/fundal_dev_memcpy.o $(DOBJ)/fundal_transpose_array.o
-$(DOBJ)/fundal.o:                   $(filter-out $(DOBJ)/fundal.o $(DOBJ)/fundal_mpih_object.o,$(LIBOBJS))
-$(DOBJ)/fundal_mpih_object.o:       $(DOBJ)/fundal.o
+$(DOBJ)/fundal.o:                   $(filter-out $(DOBJ)/fundal.o,$(LIBOBJS))
 
 # tests: every top-level program of src/tests (the agnostic .INC files live next to them)
 TESTSRC = $(wildcard src/tests/fundal_*_test.F90)

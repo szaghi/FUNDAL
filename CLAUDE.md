@@ -24,28 +24,28 @@ fobis clean --mode fundal-test-oac-nvf     # clean (exe/ is shared by all modes:
 ```
 
 The modes build the library sources and the tests of `src/tests` into `exe/` (objects `exe/obj/`, modules `exe/mod/`).
-The `*-mpi-*` modes also build `fundal_mpih_object` and `src/tests/mpi/`.
+The `*-mpi-*` modes compile with the MPI wrapper and also build `src/tests/mpi/` (the library itself does not use MPI).
 
 ### make
 
 ```bash
-make COMPILER=gnu|nvf|ifx|amd BACKEND=none|oac|omp [GPU=cc89|gfx90a|...] [MPI=1] [lib|tests|clean]
+make COMPILER=gnu|nvf|ifx|amd BACKEND=none|oac|omp [GPU=cc89|gfx90a|...] [FC=...] [lib|tests|clean]
 ```
 
-Output: `build/<COMPILER>-<BACKEND>/{libfundal.a, mod/, obj/, tests/}` (gitignored, never touches `exe/`). `MPI=1`
-compiles everything with `$(MPIFC)` (default `mpif90`) and adds `fundal_mpih_object`.
+Output: `build/<COMPILER>-<BACKEND>/{libfundal.a, mod/, obj/, tests/}` (gitignored, never touches `exe/`). `FC=`
+replaces the template compiler command (e.g. an MPI wrapper, as `scripts/docs_examples.sh` does).
 
 ### CMake and fpm
 
 ```bash
-cmake -B build -DFUNDAL_BACKEND=none|oac|omp [-DFUNDAL_GPU=cc89] [-DFUNDAL_MPI=ON]   # compiler macros from the compiler ID
+cmake -B build -DFUNDAL_BACKEND=none|oac|omp [-DFUNDAL_GPU=cc89] [-DFUNDAL_MPI=ON]   # MPI=ON: also the MPI test
 cmake --build build && ctest --test-dir build     # xfail tests have WILL_FAIL
 fpm build && fpm test                             # CPU mode; backend via --flag "-DDEV_OAC -DCOMPILER_GNU -fopenacc"
 ```
 
 `CMakeLists.txt` mirrors the fobos/makefile templates and exports `FUNDAL::fundal` (macros and offload flags are
-PUBLIC). `fpm.toml` lists the non-xfail tests of `src/tests` explicitly and sets `FUNDAL_NO_MPI`, which empties
-`fundal_mpih_object` (fpm cannot exclude a file); its `version` is bumped by `scripts/release.sh`. A new library module
+PUBLIC). `fpm.toml` lists the non-xfail tests of `src/tests` explicitly (not the MPI test); its `version` is bumped by
+`scripts/release.sh`. A new library module
 must be added to the makefile `LIBMODS` and to `FUNDAL_SOURCES` in `CMakeLists.txt`; a new test to `fpm.toml`.
 
 ### Running tests
@@ -117,7 +117,6 @@ compilers_proofs/ - Standalone tests verifying compiler feature support
 - `fundal_transpose_array.F90` — host transposition used by the transposed copies
 - `fundal_utilities.F90` — `bytes_size`
 - `fundal_env.F90` — global state (`mydev`, `devtype`, `devs_number`, `dev_memory_avail`, `dev_memory_total`, ...)
-- `fundal_mpih_object.F90` — MPI handler class for multi-device scenarios (built only with MPI)
 
 ### Two memory models
 

@@ -18,7 +18,8 @@ title: Installation
 
 - A build tool: [FoBiS](https://github.com/szaghi/FoBiS) 3.8 or newer (`pip install FoBiS.py`, command `fobis`), GNU
   make, [CMake](https://cmake.org) 3.18 or newer, or [fpm](https://fpm.fortran-lang.org) 0.12 or newer.
-- Optional: an MPI library with the Fortran `mpi` module, for the [MPI handler](/reference/mpi).
+- Optional: an MPI library with the Fortran `mpi` module, for the MPI test and the MPI examples. The library itself does
+  not use MPI (see [MPI](/reference/mpi)).
 
 The continuous integration builds and runs the test suite with gfortran and the OpenACC backend only, on a machine
 without a GPU: the runs happen on the host. The other builds are maintained on the authors' machines.
@@ -40,8 +41,8 @@ It installs the latest release into `~/.local` with the build system you choose 
 (`--build fobis|fpm|cmake|make`: a menu asks when you do not say), one install per compiler
 (`lib/fundal/<compiler>-<version>/`, `include/fundal/<compiler>-<version>/`, with `fundal.H` next to the modules), and
 makes it usable through pkg-config (`pkg-config --cflags --libs fundal`, with
-`PKG_CONFIG_PATH=$HOME/.local/lib/pkgconfig`). It builds the compile-time CPU mode with gfortran (no device backend, no
-MPI handler): for a device build or another compiler, build FUNDAL as below. Pass options after `bash -s --`, e.g.
+`PKG_CONFIG_PATH=$HOME/.local/lib/pkgconfig`). It builds the compile-time CPU mode with gfortran (no device backend):
+for a device build or another compiler, build FUNDAL as below. Pass options after `bash -s --`, e.g.
 `... | bash -s -- --build cmake --prefix /opt/fundal`; `--help` lists them all, `--uninstall` removes the install.
 The installer is FoBiS's ([One-line installer](https://szaghi.github.io/FoBiS/cookbook/installer)).
 
@@ -64,8 +65,8 @@ fobis build --mode fundal-test-gnu          # gfortran, compile-time CPU mode
 bash scripts/run_tests.sh                   # run every program of exe/
 ```
 
-The modes with `mpi` in their name (`fundal-test-oac-mpi-nvf`, ...) also build `fundal_mpih_object` and the MPI test
-with the MPI wrapper. `fobis rule --ex build-run-tests-oac-nvf` (and `-omp-ifx`, `-oac-gnu`, `-omp-amd`) cleans,
+The modes with `mpi` in their name (`fundal-test-oac-mpi-nvf`, ...) build everything with the MPI wrapper and also the
+MPI test of `src/tests/mpi`. `fobis rule --ex build-run-tests-oac-nvf` (and `-omp-ifx`, `-oac-gnu`, `-omp-amd`) cleans,
 builds and runs in one step. `exe/` is shared by every mode: run `fobis clean` before switching compiler or backend.
 
 The nvfortran templates target `-gpu=cc89`; edit `fobos` (or use make, below) for another GPU.
@@ -81,7 +82,7 @@ make COMPILER=gnu BACKEND=oac             # gfortran + OpenACC: build/gnu-oac
 make COMPILER=nvf BACKEND=oac GPU=cc90    # nvfortran + OpenACC for compute capability 9.0 (default cc89)
 make COMPILER=ifx BACKEND=omp             # ifx + OpenMP offload (spir64)
 make COMPILER=amd BACKEND=omp GPU=gfx942  # amdflang + OpenMP offload (default gfx90a), needs a ROCm environment
-make COMPILER=gnu BACKEND=oac MPI=1       # also fundal_mpih_object, compiled by $(MPIFC) (default mpif90)
+make COMPILER=gnu BACKEND=oac FC=mpif90   # another compiler command, e.g. the MPI wrapper your program uses
 make COMPILER=gnu BACKEND=oac tests       # the test programs of src/tests into build/gnu-oac/tests/
 make COMPILER=gnu BACKEND=oac clean       # remove build/gnu-oac
 ```
@@ -91,8 +92,6 @@ make COMPILER=gnu BACKEND=oac clean       # remove build/gnu-oac
 | `COMPILER` | `gnu`, `nvf`, `ifx`, `amd` | `gnu` |
 | `BACKEND` | `none`, `oac`, `omp` | `none` |
 | `GPU` | nvfortran compute capability (`cc80`, `cc89`, ...) or AMD architecture (`gfx90a`, ...) | `cc89`, `gfx90a` |
-| `MPI` | `1`: build the MPI handler with `MPIFC` | `0` |
-| `MPIFC` | MPI wrapper | `mpif90` (`mpiifx` for ifx) |
 | `FC`, `FFLAGS` | compiler and optimization flags | from the template |
 
 ## Build with CMake
@@ -106,7 +105,7 @@ cmake -B build -DFUNDAL_BACKEND=oac                    # gfortran + OpenACC
 cmake -B build -DCMAKE_Fortran_COMPILER=nvfortran -DFUNDAL_BACKEND=oac -DFUNDAL_GPU=cc90
 cmake -B build -DCMAKE_Fortran_COMPILER=ifx -DFUNDAL_BACKEND=omp
 cmake -B build -DCMAKE_Fortran_COMPILER=amdflang -DFUNDAL_BACKEND=omp -DFUNDAL_GPU=gfx942
-cmake -B build -DFUNDAL_BACKEND=oac -DFUNDAL_MPI=ON     # also fundal_mpih_object and the MPI test (find_package(MPI))
+cmake -B build -DFUNDAL_BACKEND=oac -DFUNDAL_MPI=ON     # also the MPI test (find_package(MPI))
 cmake --build build                                    # build/libfundal.a, build/mod/, build/tests/
 ctest --test-dir build                                 # run the tests ("_xfail_" ones must fail)
 cmake --install build --prefix $HOME/opt/fundal        # lib/, include/fundal/ (modules and fundal.H), lib/cmake/FUNDAL/
@@ -116,15 +115,14 @@ cmake --install build --prefix $HOME/opt/fundal        # lib/, include/fundal/ (
 |---|---|---|
 | `FUNDAL_BACKEND` | `none`, `oac` (gfortran, nvfortran), `omp` (ifx, amdflang) | `none` |
 | `FUNDAL_GPU` | nvfortran compute capability or AMD architecture | `cc89`, `gfx90a` |
-| `FUNDAL_MPI` | build the MPI handler | `OFF` |
+| `FUNDAL_MPI` | also build the MPI test of `src/tests/mpi`, run on 2 ranks (the library does not use MPI) | `OFF` |
 | `FUNDAL_BUILD_TESTS` | build the tests of `src/tests` | `ON` when FUNDAL is the top-level project |
 
 `CMAKE_BUILD_TYPE` defaults to `Release`. An unsupported compiler and backend pair stops the configuration.
 
 ## Build with fpm
 
-`fpm.toml` builds the library in the compile-time CPU mode, without the MPI handler (fpm cannot leave a file out of a
-library: the macro `FUNDAL_NO_MPI` empties `fundal_mpih_object`). A backend is selected with `--flag`:
+`fpm.toml` builds the library in the compile-time CPU mode. A backend is selected with `--flag`:
 
 ```bash
 fpm build                                              # compile-time CPU mode
@@ -134,7 +132,7 @@ fpm install --prefix $HOME/opt/fundal                  # lib/libFUNDAL.a and inc
 ```
 
 Pass the same `--flag` to every fpm command of a build (`build`, `test`, `install`): fpm keeps a separate build per flag
-set. For the MPI handler use FoBiS, make or CMake.
+set. The MPI test is not listed: build it with FoBiS or CMake.
 
 ## Use FUNDAL in your project
 
@@ -172,8 +170,8 @@ set_target_properties(quickstart PROPERTIES Fortran_PREPROCESS ON)
 target_link_libraries(quickstart PRIVATE FUNDAL::fundal)
 ```
 
-`add_subdirectory(FUNDAL)` works as well (the tests are then off) and defines the same target. The variables
-`FUNDAL_BACKEND` and `FUNDAL_MPI` of the package tell how it was built.
+`add_subdirectory(FUNDAL)` works as well (the tests are then off) and defines the same target. The variable
+`FUNDAL_BACKEND` of the package tells how it was built.
 
 **fpm projects** declare the dependency; `fundal.H` is on the include path of the dependents:
 
@@ -198,7 +196,7 @@ FUNDAL = https://github.com/szaghi/FUNDAL
 run `fobis fetch` (it clones into `.fobis_deps/FUNDAL`), and in your build mode add the macros to `preproc`,
 `.fobis_deps/FUNDAL/src/lib` to `include`, and exclude what is not library: `.fobis_deps/FUNDAL/src/tests`,
 `.fobis_deps/FUNDAL/src/examples`, `.fobis_deps/FUNDAL/docs` and `.fobis_deps/FUNDAL/compilers_proofs` in
-`exclude_dirs`, and `fundal_mpih_object.F90` in `exclude` when you do not use MPI.
+`exclude_dirs`.
 
 ## Compiler notes
 

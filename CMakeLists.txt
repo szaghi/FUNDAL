@@ -7,7 +7,7 @@
 #   cmake -B build -DCMAKE_Fortran_COMPILER=nvfortran -DFUNDAL_BACKEND=oac -DFUNDAL_GPU=cc89
 #   cmake -B build -DCMAKE_Fortran_COMPILER=ifx -DFUNDAL_BACKEND=omp            # OpenMP offload (spir64)
 #   cmake -B build -DCMAKE_Fortran_COMPILER=amdflang -DFUNDAL_BACKEND=omp -DFUNDAL_GPU=gfx90a
-#   cmake -B build -DFUNDAL_MPI=ON                              # also build fundal_mpih_object (find_package(MPI))
+#   cmake -B build -DFUNDAL_MPI=ON                              # also build and run the MPI test (find_package(MPI))
 #   cmake --build build && ctest --test-dir build && cmake --install build --prefix <prefix>
 #
 # Consumers link FUNDAL::fundal, which carries the backend macros, the offload flags and the include directory of
@@ -26,7 +26,7 @@ endif()
 set(FUNDAL_BACKEND "none" CACHE STRING "Device backend: none (compile-time CPU mode), oac (OpenACC), omp (OpenMP)")
 set_property(CACHE FUNDAL_BACKEND PROPERTY STRINGS none oac omp)
 set(FUNDAL_GPU "" CACHE STRING "GPU target: nvfortran compute capability (default cc89), amdflang arch (default gfx90a)")
-option(FUNDAL_MPI "Build the MPI handler fundal_mpih_object" OFF)
+option(FUNDAL_MPI "Also build the MPI test of src/tests/mpi (the library does not use MPI)" OFF)
 if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
   set(FUNDAL_TOP_LEVEL ON)
 else()
@@ -84,7 +84,7 @@ if(FUNDAL_BACKEND STREQUAL "omp" AND NOT "DEV_OMP" IN_LIST FUNDAL_DEFS)
   message(FATAL_ERROR "FUNDAL_BACKEND=omp needs ifx or amdflang (compiler: ${fc_id})")
 endif()
 message(STATUS "FUNDAL ${PROJECT_VERSION}: compiler ${fc_id}, backend ${FUNDAL_BACKEND}, macros ${FUNDAL_DEFS}, "
-               "flags ${FUNDAL_OFFLOAD}, MPI ${FUNDAL_MPI}")
+               "flags ${FUNDAL_OFFLOAD}, MPI test ${FUNDAL_MPI}")
 
 # library
 set(FUNDAL_SOURCES
@@ -92,10 +92,6 @@ set(FUNDAL_SOURCES
   fundal_dev_alloc.F90 fundal_dev_free.F90 fundal_dev_alloc_replace.F90 fundal_dev_alloc_unstructured.F90
   fundal_dev_free_unstructured.F90 fundal_dev_memcpy.F90 fundal_dev_memcpy_unstructured.F90 fundal_dev_assign.F90
   fundal.F90)
-if(FUNDAL_MPI)
-  find_package(MPI REQUIRED COMPONENTS Fortran)
-  list(APPEND FUNDAL_SOURCES fundal_mpih_object.F90)
-endif()
 list(TRANSFORM FUNDAL_SOURCES PREPEND "${PROJECT_SOURCE_DIR}/src/lib/")
 
 include(GNUInstallDirs)
@@ -116,15 +112,13 @@ target_include_directories(fundal PUBLIC
   $<BUILD_INTERFACE:${FUNDAL_MOD_DIR}>
   $<INSTALL_INTERFACE:${FUNDAL_INSTALL_INCLUDEDIR}>)
 target_link_libraries(fundal PUBLIC ${FUNDAL_LIBS})
-if(FUNDAL_MPI)
-  target_link_libraries(fundal PUBLIC MPI::MPI_Fortran)
-endif()
 
 # tests: every top-level program of src/tests (the agnostic .INC files live next to them); "_xfail_" ones must fail
 if(FUNDAL_BUILD_TESTS)
   enable_testing()
   file(GLOB FUNDAL_TESTS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/tests/fundal_*_test.F90")
   if(FUNDAL_MPI)
+    find_package(MPI REQUIRED COMPONENTS Fortran)
     list(APPEND FUNDAL_TESTS "${PROJECT_SOURCE_DIR}/src/tests/mpi/fundal_mpi_dev_alloc_test.F90")
   endif()
   foreach(src IN LISTS FUNDAL_TESTS)
@@ -137,6 +131,7 @@ if(FUNDAL_BUILD_TESTS)
     target_include_directories(${name} PRIVATE "${PROJECT_SOURCE_DIR}/src/tests")
     target_link_libraries(${name} PRIVATE FUNDAL::fundal)
     if(name MATCHES "mpi")
+      target_link_libraries(${name} PRIVATE MPI::MPI_Fortran)
       add_test(NAME ${name} COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 2 $<TARGET_FILE:${name}>)
     else()
       add_test(NAME ${name} COMMAND ${name})

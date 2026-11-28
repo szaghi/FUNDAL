@@ -16,11 +16,7 @@ sets them. Read them; change them only if you know why (FUNDAL uses `mydev`, `my
 | `devs_number` | `integer(I4P)` | `dev_init` | Number of devices (`acc_get_num_devices(devtype)`, `omp_get_num_devices()`); stays 0 in the CPU mode |
 | `dev_memory_avail` | `integer(I8P)` | `dev_init` | Device memory **free** when `dev_init` ran [bytes]: for diagnostics |
 | `dev_memory_total` | `integer(I8P)` | `dev_init` | Device memory **total** [bytes]: a property of the device, reproducible, for sizing problems |
-| `local_comm` | `integer(I4P)` | `mpih_object%initialize(do_device_init=.true.)` | MPI communicator of the ranks of this node; 0 otherwise |
 
 All start at 0 (`devtype` at `acc_device_default` on OpenACC). The CPU-mode `dev_init` sets none of them. Both memory
 values are 0 where [`dev_get_device_memory_info`](./devices#dev-get-device-memory-info) returns 0 (OpenMP without
 `DEV_HIP`, CPU mode): guard against a zero budget.
-
-`mpih_object` points its components `mydev`, `myhos`, `devtype`, `devs_number`, `dev_memory_avail`, `dev_memory_total`
-and `local_comm` to these variables (see [MPI handler](./mpi#components)).

@@ -49,7 +49,7 @@ const docs = [
       { text: 'Structured memory',            link: '/reference/structured' },
       { text: 'Unstructured memory',          link: '/reference/unstructured' },
       { text: 'Registry and statistics',      link: '/reference/registry' },
-      { text: 'MPI handler',                  link: '/reference/mpi' },
+      { text: 'MPI',                          link: '/reference/mpi' },
       { text: 'Macros',                       link: '/reference/macros' },
       { text: 'Errors and constants',         link: '/reference/errors' },
       { text: 'Global variables',             link: '/reference/globals' },

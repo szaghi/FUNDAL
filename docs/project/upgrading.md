@@ -9,6 +9,24 @@ calls compile unchanged. The full list of commits is in the [changelog](./change
 
 ## Unreleased
 
+- **`fundal_mpih_object` is removed: FUNDAL no longer uses MPI** (breaking). The module, its `mpih_object` and the
+  global `local_comm` (exported by `fundal`, set only by the handler) are gone; nothing else in the library changes. A
+  program that called `mpih%initialize(do_mpi_init=.true., do_device_init=.true.)` initializes MPI itself (bare MPI or
+  its own handler, e.g. [HERALD](https://github.com/szaghi/HERALD)) and replaces the device part with the node split and `dev_init`:
+
+  ```fortran
+  call MPI_COMM_SPLIT_TYPE(MPI_COMM_WORLD, MPI_COMM_TYPE_SHARED, 0, MPI_INFO_NULL, node_comm, ierr) ! the ranks of this node
+  call MPI_COMM_RANK(node_comm, node_rank, ierr)
+  call dev_init(local_rank=node_rank)
+  ```
+
+  `node_comm` replaces `local_comm`; pass `require_device=` to `dev_init` where you passed it to `initialize`. The
+  handler's other methods map to MPI directly: `barrier` to `MPI_BARRIER`, `abort` to `MPI_ABORT`, `finalize` to
+  `MPI_FINALIZE`, `tic`/`toc` to `MPI_WTIME`, `myrank`/`procs_number` to `MPI_COMM_RANK`/`MPI_COMM_SIZE` on
+  `MPI_COMM_WORLD`. Build files: `make MPI=1` and the fpm macro `FUNDAL_NO_MPI` are gone (the library builds with any
+  compiler command, e.g. `make FC=mpif90`); CMake's `-DFUNDAL_MPI=ON` now only adds the MPI test, and the installed
+  package no longer links MPI, so a consumer that relied on `FUNDAL::fundal` for MPI links `MPI::MPI_Fortran` itself.
+  The FoBiS `*-mpi-*` modes build the MPI test as before. See [MPI](/reference/mpi).
 - **Copies run on the device where the buffer lives** (#8). `dev_memcpy_to_device`/`dev_memcpy_from_device` look the
   device argument up in the allocation registry (the whole buffer or a contiguous section) and copy on its device: before,
   OpenMP always used `mydev` and OpenACC the current device, wrong for a buffer on another device. Memory not allocated by

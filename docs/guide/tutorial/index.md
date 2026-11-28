@@ -30,7 +30,7 @@ problem, so every kernel checks itself.
 | [3. Portable kernels](./03-portable-kernels) | `fundal.H`, the `DEVICEVAR`/`DEVICEPTR`/`OMPLOOP` macros, a diffusion step on the device, pointer swaps |
 | [4. Routines and types](./04-routines-types) | kernels in procedures with device dummy arguments, a derived type holding device arrays |
 | [5. The unstructured model](./05-unstructured) | host allocatables mapped to the device: `dev_alloc_unstr`, `dev_memcpy_*_unstr`, `dev_free_unstr` |
-| [6. Several devices with MPI](./06-mpi) | `mpih_object`, one device per rank, halo exchange through host buffers |
+| [6. Several devices with MPI](./06-mpi) | the node communicator and `dev_init(local_rank=...)`, one device per rank, halo exchange through host buffers |
 | [7. Production runs](./07-production) | `require_device`, `dev_is_host_fallback`, the registry policy, `dev_alloc_report`, checked `dev_free` |
 
 ```mermaid
@@ -52,6 +52,7 @@ gfortran -cpp -DCOMPILER_GNU -DDEV_OAC -fopenacc -I src/lib -I build/gnu-oac/mod
 ./heat_1
 ```
 
-Chapter 6 needs the MPI handler: build the library with `MPI=1` and compile the program with `mpif90`.
+Chapter 6 uses MPI, FUNDAL does not: compile the program with the MPI wrapper (`mpif90`, wrapping the gfortran that built
+the library).
 `bash scripts/docs_examples.sh` builds and runs all of them as the documentation does: gfortran through the MPI wrapper,
 OpenACC backend, on the host (`ACC_DEVICE_TYPE=host`), regenerating the outputs shown in these pages.

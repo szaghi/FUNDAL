@@ -7,9 +7,9 @@
 #   docs/examples/snippets/    generated: <program>.F90 without the markers, and <program>-<region>.F90 (dedented)
 #   docs/examples/output/      generated: <ID>.txt, "$ COMMAND" then its standard output (and [exit status N] with -s)
 #
-# The library is built by the makefile with gfortran and the OpenACC backend (as the CI coverage job), with the MPI handler
-# (MPI=1), through the MPI wrapper of gfortran ($MPIFC, default mpif90): the library and every example are compiled by the
-# wrapper, so the MPI examples (mpirun --oversubscribe -np 2 ...) run like the serial ones. Every run uses the host on
+# The library is built by the makefile with gfortran and the OpenACC backend (as the CI coverage job), through the MPI
+# wrapper of gfortran ($MPIFC, default mpif90): the library and every example are compiled by the wrapper (the library
+# does not use MPI, the MPI examples do), so the MPI examples (mpirun --oversubscribe -np 2 ...) run like the serial ones. Every run uses the host on
 # purpose (ACC_DEVICE_TYPE=host, the explicit host request of dev_init: no fallback warning). Outputs therefore do not
 # depend on the machine: the examples must print only values (use explicit formats), never device names, memory sizes or
 # timings, and an MPI example prints from rank 0 only, after gathering the results there. Run-dependent values (buffer
@@ -35,7 +35,7 @@ fc=$(command -v "$fc")
 mpirun=$(dirname "$fc")/mpirun
 [ -x "$mpirun" ] || mpirun=$(command -v mpirun) || { echo "docs_examples: mpirun not found" >&2; exit 1; }
 mkdir -p "$root/build"
-(cd "$root" && make clean COMPILER=gnu BACKEND=oac && make -j4 lib COMPILER=gnu BACKEND=oac MPI=1 MPIFC="$fc") \
+(cd "$root" && make clean COMPILER=gnu BACKEND=oac && make -j4 lib COMPILER=gnu BACKEND=oac FC="$fc") \
   > "$root/build/docs-examples.log" 2>&1 || {
   cat "$root/build/docs-examples.log"; echo "docs_examples: library build failed" >&2; exit 1; }
 rm -rf -- "$build"

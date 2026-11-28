@@ -7,11 +7,9 @@ license = "Multiple licenses"
 description = "Fortran UNified Device Acceleration Library: unified API for GPU/device memory over OpenACC and OpenMP"
 homepage = "https://github.com/szaghi/FUNDAL"
 
-# Default build: gfortran (or any compiler), compile-time CPU mode (no backend macro), without the MPI handler.
+# Default build: gfortran (or any compiler), compile-time CPU mode (no backend macro).
 # A device backend is selected with extra flags, e.g. OpenACC with gfortran:
 #   fpm build --flag "-DDEV_OAC -DCOMPILER_GNU -fopenacc"
-# fpm cannot exclude a file from the library: FUNDAL_NO_MPI leaves fundal_mpih_object empty (use FoBiS, make MPI=1 or
-# CMake -DFUNDAL_MPI=ON for the MPI handler).
 
 [library]
 source-dir = "src/lib"
@@ -25,7 +23,7 @@ auto-executables = false
 auto-examples = false
 auto-tests = false
 # modules named by backend-selected `use` statements (DEVMODULE is the fundal.H macro): not FUNDAL sources
-external-modules = ["devmodule", "openacc", "omp_lib", "mpi"]
+external-modules = ["devmodule", "openacc", "omp_lib"]
 
 [fortran]
 implicit-typing = false
@@ -35,7 +33,6 @@ source-form = "free"
 [preprocess]
 [preprocess.cpp]
 suffixes = ["F90"]
-macros = ["FUNDAL_NO_MPI"]
 
 [[test]]
 name = "fundal_alloc_free_test"

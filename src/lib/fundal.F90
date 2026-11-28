@@ -23,7 +23,7 @@ use            :: fundal_dev_handling,            only : dev_get_device_memory_i
                                                          dev_is_host_fallback,       &
                                                          FUNDAL_ERR_NO_DEVICE,       &
                                                          dev_set_device_num
-use            :: fundal_env,                     only : devs_number, dev_memory_avail, dev_memory_total, local_comm, &
+use            :: fundal_env,                     only : devs_number, dev_memory_avail, dev_memory_total,             &
                                                         mydev, myhos, devtype, IDK, FUNDAL_DEVICE_HOST, FUNDAL_DEVICE_GPU, &
                                                         dev_error_message, FUNDAL_ERR_NOT_CONTIGUOUS, FUNDAL_ERR_MEMCPY_FAILED
 use, intrinsic :: iso_fortran_env, only : I4P=>int32, I8P=>int64
@@ -62,7 +62,6 @@ public :: save_memory_status
 public :: devs_number
 public :: dev_memory_avail
 public :: dev_memory_total
-public :: local_comm
 public :: mydev
 public :: myhos
 public :: devtype
