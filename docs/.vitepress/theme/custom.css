@@ -98,9 +98,30 @@
 .VPHero .image-src { max-width: 320px; max-height: 320px; }
 @media (min-width: 960px) { .VPHero .image-src { max-width: 400px; max-height: 400px; } }
 
-/* feature cards: washi raised, icons at the size they were drawn for */
+/* feature cards: washi raised; the icons, drawn at 24 units, at the family's 44 px, no tile */
 .VPFeature { border: 1px solid var(--fundal-line); }
-.VPFeature .icon { background-color: transparent; width: 48px; height: 48px; }
+.VPFeature .icon { background-color: transparent; width: 44px; height: 44px; }
+
+/* the gallery of the home page: terminal windows rendered by scripts/gallery.sh, each in a light and a dark drawing,
+   the page shows the one of its theme; three to a row on a wide screen, one on a phone */
+.vp-doc .fundal-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+  margin: 16px 0;
+}
+.vp-doc .fundal-gallery figure { margin: 0; }
+.vp-doc .fundal-gallery figure p { margin: 0; }
+.vp-doc .fundal-gallery img { width: 100%; height: auto; }
+.vp-doc .fundal-gallery figcaption p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+.vp-doc .fundal-gallery .dark-only { display: none; }
+.dark .vp-doc .fundal-gallery .light-only { display: none; }
+.dark .vp-doc .fundal-gallery .dark-only { display: block; }
 
 /* focus: a solid 2 px ring with a 2 px gap of ground */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {

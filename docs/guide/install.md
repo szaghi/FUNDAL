@@ -190,13 +190,14 @@ to the fpm commands of your project.
 
 ```ini
 [dependencies]
-FUNDAL = https://github.com/szaghi/FUNDAL
+deps_dir = src/third_party
+FUNDAL   = https://github.com/szaghi/FUNDAL :: branch=main
 ```
 
-run `fobis fetch` (it clones into `.fobis_deps/FUNDAL`), and in your build mode add the macros to `preproc`,
-`.fobis_deps/FUNDAL/src/lib` to `include`, and exclude what is not library: `.fobis_deps/FUNDAL/src/tests`,
-`.fobis_deps/FUNDAL/src/examples`, `.fobis_deps/FUNDAL/docs` and `.fobis_deps/FUNDAL/compilers_proofs` in
-`exclude_dirs`.
+run `fobis fetch` (it clones into the `deps_dir`, here `src/third_party/FUNDAL`; without `deps_dir`, into
+`.fobis_deps/FUNDAL`), and in your build mode add the macros to `preproc`, `src/third_party/FUNDAL/src/lib` to
+`include`, and exclude what is not library: `src/third_party/FUNDAL/src/tests`, `src/third_party/FUNDAL/src/examples`,
+`src/third_party/FUNDAL/docs` and `src/third_party/FUNDAL/compilers_proofs` in `exclude_dirs`.
 
 ## Compiler notes
 

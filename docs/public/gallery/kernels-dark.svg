@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="742" height="291" viewBox="0 0 742 291" role="img" aria-label="cookbook/kernels: OpenACC on the host">
+<title>cookbook/kernels: OpenACC on the host</title>
+<rect x="0.5" y="0.5" width="741" height="290" rx="8" fill="#131a27" stroke="#212a3a"/>
+<path d="M0.5 32V8.5a8 8 0 0 1 8-8h725a8 8 0 0 1 8 8V32z" fill="#090d15" stroke="#212a3a"/>
+<circle cx="18" cy="16" r="6" fill="#4a5361"/><circle cx="38" cy="16" r="6" fill="#4a5361"/><circle cx="58" cy="16" r="6" fill="#4a5361"/>
+<text x="371.0" y="21" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#a9b1bb">cookbook/kernels: OpenACC on the host</text>
+<text font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e8ecf0" xml:space="preserve">
+<tspan x="18" y="59"><tspan fill="#93bbf5">$</tspan> kernels collapse</tspan>
+<tspan x="18" y="78">  0.0  1.0  2.0</tspan>
+<tspan x="18" y="97"> 10.0 11.0 12.0</tspan>
+<tspan x="18" y="116"> 20.0 21.0 22.0</tspan>
+<tspan x="18" y="135"> 30.0 31.0 32.0</tspan>
+<tspan x="18" y="154">a(i,j) == 10 i + j: T</tspan>
+<tspan x="18" y="173"><tspan fill="#93bbf5">$</tspan> kernels reduction</tspan>
+<tspan x="18" y="192">sum:  500500.0, max:  1000.0</tspan>
+<tspan x="18" y="211">sum == n (n+1) / 2: T</tspan>
+<tspan x="18" y="230"><tspan fill="#93bbf5">$</tspan> kernels jacobi</tspan>
+<tspan x="18" y="249">converged in 864 iterations</tspan>
+<tspan x="18" y="268">max |T - 1| &lt; 1e-6: T</tspan>
+</text></svg>
