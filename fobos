@@ -11,6 +11,9 @@ authors    = Stefano Zaghi
 toolchain     = linux-gnu
 docs_examples = docs/examples
 fpm           = true
+# LFortran, compile-time CPU mode, by the Matrix workflow (scripts/ci/matrix.sh; the LFortran CI of the ecosystem,
+# ~/fortran/lfortran-ci.md)
+matrix        = linux-lfortran
 
 # the one-line installer, scripts/install.sh (FoBiS#217): FUNDAL's library mode for the fobis build, where the make
 # build leaves the library and the modules (compile-time CPU mode, gfortran), the header of the kernel macros
@@ -81,6 +84,8 @@ modes = fundal-lib-gnu
         fundal-void-omp-amd
         fundal-void-ifx
         fundal-void-omp-ifx
+        fundal-lib-lfortran
+        fundal-test-lfortran
 
 # modes to build library and tests
 [fundal-lib-gnu]
@@ -127,6 +132,23 @@ help     = Build FUNDAL tests with OpenACC-MPI-NVF in debug mode
 template = template-oac-nvf-debug
 mpi      = True
 src      = ./src/
+
+# LFortran (alpha), compile-time CPU mode only, with the exclusions of the CI coverage mode (fundal-test-oac-gnu): no MPI
+# tests and no GPU-sized benchmarks (laplace: 4096^2 Jacobi; precision: WENO5), which pass but take minutes unoptimized
+[fundal-lib-lfortran]
+help      = Build the FUNDAL static library with LFortran, compile-time CPU mode
+template  = template-lfortran
+src       = ./src/lib/
+target    = fundal.F90
+mklib     = static
+output    = libfundal.a
+build_dir = ./build/fobis-lib-lfortran/
+
+[fundal-test-lfortran]
+help          = Build FUNDAL tests with LFortran, compile-time CPU mode
+template      = template-lfortran
+src           = ./src/
+exclude_dirs  = ./src/tests/mpi/ ./src/tests/laplace/ ./src/tests/precision/
 
 [fundal-test-gnu]
 help          = Build FUNDAL tests with GNU
@@ -253,6 +275,13 @@ lflags   = -mp=gpu -gpu=cc89 -fast -Minfo=mp
 template = template-oac-nvf
 cflags   = -cpp -c -acc -gpu=cc89 -Minfo=all -C -g
 lflags   = -acc -gpu=cc89 -Minfo=all -C -g
+
+# LFortran does not preprocess .F90 by itself: --cpp is mandatory; it reallocates an allocatable array on assignment
+# only with --realloc-lhs-arrays. The CPU mode reads no COMPILER_* macro (fundal.H uses them in the device branches only)
+[template-lfortran]
+template = template-base
+compiler = lfortran
+cflags   = -c --cpp --realloc-lhs-arrays
 
 [template-gnu]
 template = template-base

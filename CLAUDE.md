@@ -79,6 +79,9 @@ CI: every workflow is a thin caller of a reusable workflow of `szaghi/fortran-to
 (the `gnu-16.2` image: gfortran 16.2, Open MPI 5.0.11, FoBiS, formal) runs `ci.yml` (coverage, `fundal-test-oac-gnu`),
 `docs.yml`, `fpm.yml` (`fpm = true`) and `docs-examples.yml` (`docs_examples = docs/examples`, with the image's
 `mpif90`). `release.yml` publishes a tag's release, then `install.yml` installs it on a fresh runner.
+`matrix.yml` (`matrix = linux-lfortran`) runs `scripts/ci/matrix.sh` with LFortran: mode `fundal-test-lfortran`,
+compile-time CPU mode (`--cpp --realloc-lhs-arrays`, no `COMPILER_*` macro), with the exclusions of the coverage mode
+(`mpi/`, and the GPU-sized `laplace/` and `precision/` benchmarks), blocking like any other compiler.
 
 ## Architecture
 
