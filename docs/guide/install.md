@@ -58,6 +58,7 @@ git clone https://github.com/szaghi/FUNDAL && cd FUNDAL
 fobis build                                 # default mode: build/fobis-lib-gnu/libfundal.a
 fobis build --lmodes                        # list the modes
 fobis build --mode fundal-test-oac-nvf      # nvfortran + OpenACC
+fobis build --mode fundal-test-omp-nvf      # nvfortran + OpenMP offload
 fobis build --mode fundal-test-omp-ifx      # ifx + OpenMP offload
 fobis build --mode fundal-test-oac-gnu      # gfortran + OpenACC
 fobis build --mode fundal-test-omp-amd      # amdflang + OpenMP offload (--varset gfx90a, ... selects the GPU)
@@ -66,7 +67,7 @@ bash scripts/run_tests.sh                   # run every program of exe/
 ```
 
 The modes with `mpi` in their name (`fundal-test-oac-mpi-nvf`, ...) build everything with the MPI wrapper and also the
-MPI test of `src/tests/mpi`. `fobis rule --ex build-run-tests-oac-nvf` (and `-omp-ifx`, `-oac-gnu`, `-omp-amd`) cleans,
+MPI test of `src/tests/mpi`. `fobis rule --ex build-run-tests-oac-nvf` (and `-omp-nvf`, `-omp-ifx`, `-oac-gnu`, `-omp-amd`) cleans,
 builds and runs in one step. `exe/` is shared by every mode: run `fobis clean` before switching compiler or backend.
 
 The nvfortran templates target `-gpu=cc89`; edit `fobos` (or use make, below) for another GPU.

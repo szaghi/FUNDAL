@@ -6,6 +6,7 @@
 #   make                                      # gfortran, compile-time CPU mode (no device backend)
 #   make COMPILER=gnu BACKEND=oac             # gfortran + OpenACC
 #   make COMPILER=nvf BACKEND=oac GPU=cc89    # nvfortran + OpenACC (GPU: compute capability, e.g. cc80, cc90)
+#   make COMPILER=nvf BACKEND=omp GPU=cc89    # nvfortran + OpenMP offload
 #   make COMPILER=ifx BACKEND=omp             # Intel ifx + OpenMP offload (spir64)
 #   make COMPILER=amd BACKEND=omp GPU=gfx90a  # AMD flang + OpenMP offload (needs a ROCm environment)
 #   make ... FC=mpif90                        # compile with another command, e.g. the MPI wrapper an MPI program uses
@@ -40,6 +41,10 @@ else ifeq ($(COMPILER),nvf)
    ifeq ($(BACKEND),oac)
       CPPFLAGS += -DDEV_OAC
       OFFLOAD   = -acc -gpu=$(GPU)
+   endif
+   ifeq ($(BACKEND),omp)
+      CPPFLAGS += -DDEV_OMP
+      OFFLOAD   = -mp=gpu -gpu=$(GPU)
    endif
 else ifeq ($(COMPILER),ifx)
    FC_DEF   = ifx

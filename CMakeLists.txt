@@ -5,6 +5,7 @@
 #   cmake -B build                                              # compile-time CPU mode (no device backend)
 #   cmake -B build -DFUNDAL_BACKEND=oac                         # OpenACC (gfortran or nvfortran)
 #   cmake -B build -DCMAKE_Fortran_COMPILER=nvfortran -DFUNDAL_BACKEND=oac -DFUNDAL_GPU=cc89
+#   cmake -B build -DCMAKE_Fortran_COMPILER=nvfortran -DFUNDAL_BACKEND=omp -DFUNDAL_GPU=cc89
 #   cmake -B build -DCMAKE_Fortran_COMPILER=ifx -DFUNDAL_BACKEND=omp            # OpenMP offload (spir64)
 #   cmake -B build -DCMAKE_Fortran_COMPILER=amdflang -DFUNDAL_BACKEND=omp -DFUNDAL_GPU=gfx90a
 #   cmake -B build -DFUNDAL_MPI=ON                              # also build and run the MPI test (find_package(MPI))
@@ -57,6 +58,12 @@ elseif(fc_id MATCHES "^(NVHPC|PGI)$")
     endif()
     list(APPEND FUNDAL_DEFS DEV_OAC)
     list(APPEND FUNDAL_OFFLOAD -acc -gpu=${FUNDAL_GPU})
+  elseif(FUNDAL_BACKEND STREQUAL "omp")
+    if(NOT FUNDAL_GPU)
+      set(FUNDAL_GPU cc89)
+    endif()
+    list(APPEND FUNDAL_DEFS DEV_OMP)
+    list(APPEND FUNDAL_OFFLOAD -mp=gpu -gpu=${FUNDAL_GPU})
   endif()
 elseif(fc_id STREQUAL "IntelLLVM")
   list(APPEND FUNDAL_OFFLOAD -fiopenmp)

@@ -60,6 +60,7 @@ $GPU_ARCH = gfx1100
 modes = fundal-lib-gnu
         fundal-test-nvf
         fundal-test-oac-nvf
+        fundal-test-omp-nvf
         fundal-test-oac-nvf-debug
         fundal-test-oac-mpi-nvf
         fundal-test-oac-mpi-nvf-debug
@@ -100,6 +101,12 @@ exclude_dirs  = ./src/tests/mpi/
 [fundal-test-oac-nvf]
 help          = Build FUNDAL tests with OpenACC-NVF
 template      = template-oac-nvf
+src           = ./src/
+exclude_dirs  = ./src/tests/mpi/
+
+[fundal-test-omp-nvf]
+help          = Build FUNDAL tests with OpenMP-NVF (offload to the GPU of -gpu=cc89)
+template      = template-omp-nvf
 src           = ./src/
 exclude_dirs  = ./src/tests/mpi/
 
@@ -235,6 +242,13 @@ preproc  = -DCOMPILER_NVF -DDEV_OAC
 cflags   = -cpp -c -acc -gpu=cc89 -fast -Minfo=all
 lflags   = -acc -gpu=cc89 -fast -Minfo=all
 
+[template-omp-nvf]
+template = template-base
+compiler = nvfortran
+preproc  = -DCOMPILER_NVF -DDEV_OMP
+cflags   = -cpp -c -mp=gpu -gpu=cc89 -fast -Minfo=mp
+lflags   = -mp=gpu -gpu=cc89 -fast -Minfo=mp
+
 [template-oac-nvf-debug]
 template = template-oac-nvf
 cflags   = -cpp -c -acc -gpu=cc89 -Minfo=all -C -g
@@ -314,6 +328,12 @@ rule_3 = fobis rule --ex run-tests
 help   = Build and Run all tests with OpenMP-IFX
 rule_1 = fobis clean
 rule_2 = fobis build --mode fundal-test-omp-ifx
+rule_3 = fobis rule --ex run-tests
+
+[rule-build-run-tests-omp-nvf]
+help   = Build and Run all tests with OpenMP-NVF
+rule_1 = fobis clean
+rule_2 = fobis build --mode fundal-test-omp-nvf
 rule_3 = fobis rule --ex run-tests
 
 [rule-build-run-tests-oac-gnu]

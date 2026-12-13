@@ -16,6 +16,7 @@ mirrors the fobos compiler templates.
 ```bash
 fobis build --lmodes                       # list all modes
 fobis build --mode fundal-test-oac-nvf     # NVIDIA nvfortran + OpenACC
+fobis build --mode fundal-test-omp-nvf     # NVIDIA nvfortran + OpenMP offload
 fobis build --mode fundal-test-omp-ifx     # Intel IFX + OpenMP
 fobis build --mode fundal-test-oac-gnu     # GNU gfortran + OpenACC (CI coverage mode)
 fobis build --mode fundal-test-omp-amd     # AMD Flang + OpenMP
@@ -53,7 +54,7 @@ must be added to the makefile `LIBMODS` and to `FUNDAL_SOURCES` in `CMakeLists.t
 ```bash
 bash scripts/run_tests.sh                  # run every program of exe/ (MPI ones, name contains "mpi", with mpirun -np 2)
 fobis rule --ex run-tests                  # the same
-fobis rule --ex build-run-tests-oac-nvf    # clean + build + run (also -omp-ifx, -oac-gnu, -omp-amd)
+fobis rule --ex build-run-tests-oac-nvf    # clean + build + run (also -omp-nvf, -omp-ifx, -oac-gnu, -omp-amd)
 ```
 
 `scripts/run_tests.sh` judges a test by its **exit status** (0 = pass; `<name>.result`, if present, must match the
