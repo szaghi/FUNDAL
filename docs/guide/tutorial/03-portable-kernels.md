@@ -16,7 +16,7 @@ preprocessed, `.F90` or `-cpp`/`-fpp`):
 - With OpenACC the compiler reads the `!$acc` line: `DEVICEVAR` becomes `deviceptr` with nvfortran, `present` with
   gfortran. The `!$omp` line is a comment.
 - With OpenMP offload it reads the `!$omp` line: `OMPLOOP` becomes `target teams distribute parallel do` and
-  `DEVICEPTR` becomes `has_device_addr`.
+  `DEVICEPTR` becomes `has_device_addr` (`is_device_ptr` with nvfortran, which lacks the former).
 - In the compile-time CPU mode `OMPLOOP DEVICEPTR(...)` becomes `parallel do shared(...)`, active only if OpenMP is
   enabled.
 

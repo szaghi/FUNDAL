@@ -34,7 +34,11 @@ not defined and the OpenACC directives that use it do not compile (FUNDAL's own 
 #   endif
 #elif defined DEV_OMP
 #   define DEVMODULE omp_lib
-#   define DEVICEPTR has_device_addr
+#   if defined COMPILER_NVF
+#      define DEVICEPTR is_device_ptr
+#   else
+#      define DEVICEPTR has_device_addr
+#   endif
 #   define OMPLOOP target teams distribute parallel do
 #else
 #   define DEVMODULE omp_lib
@@ -44,12 +48,18 @@ not defined and the OpenACC directives that use it do not compile (FUNDAL's own 
 #endif
 ```
 
-| Macro | `DEV_OAC` + `COMPILER_NVF` | `DEV_OAC` + `COMPILER_GNU` | `DEV_OMP` | CPU mode |
-|---|---|---|---|---|
-| `DEVICEVAR` | `deviceptr` | `present` | not defined | `shared` |
-| `DEVICEPTR` | not defined | not defined | `has_device_addr` | `shared` |
-| `OMPLOOP` | not defined | not defined | `target teams distribute parallel do` | `parallel do` |
-| `DEVMODULE` | `openacc` | `openacc` | `omp_lib` | `omp_lib` |
+| Macro | `DEV_OAC` + `COMPILER_NVF` | `DEV_OAC` + `COMPILER_GNU` | `DEV_OMP` + `COMPILER_NVF` | `DEV_OMP` (other compilers) | CPU mode |
+|---|---|---|---|---|---|
+| `DEVICEVAR` | `deviceptr` | `present` | not defined | not defined | `shared` |
+| `DEVICEPTR` | not defined | not defined | `is_device_ptr` | `has_device_addr` | `shared` |
+| `OMPLOOP` | not defined | not defined | `target teams distribute parallel do` | `target teams distribute parallel do` | `parallel do` |
+| `DEVMODULE` | `openacc` | `openacc` | `omp_lib` | `omp_lib` | `omp_lib` |
+
+nvfortran (26.9) does not parse `has_device_addr`, the OpenMP 5.1 clause, so under `COMPILER_NVF` `DEVICEPTR` is
+`is_device_ptr`. With nvfortran its list item must be a local pointer or an array dummy, not a pointer dummy: there
+the kernel reads an illegal address ([#13](https://github.com/szaghi/FUNDAL/issues/13)). Pass the device array to a
+procedure with an array dummy, as [tutorial chapter 4](/guide/tutorial/04-routines-types) does, or take a local pointer
+to it.
 
 ## The kernel pattern
 

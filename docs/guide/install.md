@@ -11,6 +11,7 @@ title: Installation
 | Compiler | Backend | Macros | Offload flags | Status |
 |---|---|---|---|---|
 | NVIDIA nvfortran | OpenACC | `-DDEV_OAC -DCOMPILER_NVF` | `-acc -gpu=ccXX` | maintained on NVIDIA GPUs by the authors |
+| NVIDIA nvfortran | OpenMP | `-DDEV_OMP -DCOMPILER_NVF` | `-mp=gpu -gpu=ccXX` | maintained on NVIDIA GPUs by the authors (since [#13](https://github.com/szaghi/FUNDAL/issues/13)) |
 | GNU gfortran | OpenACC | `-DDEV_OAC -DCOMPILER_GNU` | `-fopenacc` | tested in CI, on the host (see below) |
 | Intel ifx | OpenMP | `-DDEV_OMP` | `-fiopenmp -fopenmp-targets=spir64` | maintained by the authors; ifx has no OpenACC |
 | AMD amdflang | OpenMP | `-DDEV_OMP -DDEV_HIP` | `-fopenmp --offload-arch=gfxXXX`, link `-lamdhip64` | maintained by the authors |
@@ -81,6 +82,7 @@ The makefile builds the static library, with the same compiler templates as `fob
 make                                      # gfortran, compile-time CPU mode: build/gnu-none
 make COMPILER=gnu BACKEND=oac             # gfortran + OpenACC: build/gnu-oac
 make COMPILER=nvf BACKEND=oac GPU=cc90    # nvfortran + OpenACC for compute capability 9.0 (default cc89)
+make COMPILER=nvf BACKEND=omp GPU=cc89    # nvfortran + OpenMP offload
 make COMPILER=ifx BACKEND=omp             # ifx + OpenMP offload (spir64)
 make COMPILER=amd BACKEND=omp GPU=gfx942  # amdflang + OpenMP offload (default gfx90a), needs a ROCm environment
 make COMPILER=gnu BACKEND=oac FC=mpif90   # another compiler command, e.g. the MPI wrapper your program uses

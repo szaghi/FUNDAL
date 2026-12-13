@@ -66,7 +66,8 @@ clause that says it depends on the backend and on the compiler:
 |---|---|---|
 | OpenACC, nvfortran | `deviceptr(a)` | `DEVICEVAR` |
 | OpenACC, gfortran | `present(a)` | `DEVICEVAR` |
-| OpenMP | `has_device_addr(a)` | `DEVICEPTR`, with `OMPLOOP` = `target teams distribute parallel do` |
+| OpenMP, nvfortran | `is_device_ptr(a)` | `DEVICEPTR`, with `OMPLOOP` = `target teams distribute parallel do` |
+| OpenMP, other compilers | `has_device_addr(a)` | `DEVICEPTR`, with `OMPLOOP` = `target teams distribute parallel do` |
 | CPU mode | `shared(a)` | `DEVICEVAR`, `DEVICEPTR`, with `OMPLOOP` = `parallel do` |
 
 So each kernel carries both directives, and the compiler reads only the one of the enabled backend:

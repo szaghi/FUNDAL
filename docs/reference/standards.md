@@ -28,7 +28,7 @@ the [NVIDIA HPC compilers user's guide](https://docs.nvidia.com/hpc-sdk/compiler
 
 FUNDAL's OpenMP backend uses `omp_target_alloc`, `omp_target_free`, `omp_target_memcpy`, the device routines
 `omp_get_num_devices`, `omp_get_default_device`, `omp_set_default_device`, `omp_get_initial_device`, and the
-`target teams distribute parallel do`, `has_device_addr` (OpenMP 5.1), `target enter data`/`exit data` and
+`target teams distribute parallel do`, `has_device_addr` (OpenMP 5.1; `is_device_ptr` with nvfortran), `target enter data`/`exit data` and
 `target update` constructs.
 
 | Version | Date | Link |

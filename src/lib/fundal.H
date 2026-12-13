@@ -8,7 +8,13 @@
 #   endif
 #elif defined DEV_OMP
 #   define DEVMODULE omp_lib
-#   define DEVICEPTR has_device_addr
+#   if defined COMPILER_NVF
+/*    nvfortran (26.9) has no has_device_addr: is_device_ptr, valid on a local pointer or an array dummy, not on a
+      pointer dummy (szaghi/FUNDAL#13) */
+#      define DEVICEPTR is_device_ptr
+#   else
+#      define DEVICEPTR has_device_addr
+#   endif
 #   define OMPLOOP target teams distribute parallel do
 #else
 #   define DEVMODULE omp_lib

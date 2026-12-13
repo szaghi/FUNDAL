@@ -27,12 +27,15 @@
    if (c_associated(cptr_dev)) then
       call c_f_pointer(cptr_dev, fptr, shape=sizes)
       call register_allocation(cptr=cptr_dev, bytes=bytes, dev_id_used=dev_id_, dev_id=dev_id, label=label)
-      fptr_dev(lbounds_(1):) => fptr
+      ! the bounds on the local pointer, which the fill names: nvfortran's OpenMP is_device_ptr faults on a
+      ! pointer dummy (szaghi/FUNDAL#13)
+      fptr(lbounds_(1):) => fptr
+      fptr_dev => fptr
       if (present(init_value)) then
-         !$acc parallel loop collapse(1) DEVICEVAR(fptr_dev)
-         !$omp OMPLOOP collapse(1) DEVICEPTR(fptr_dev)
+         !$acc parallel loop collapse(1) DEVICEVAR(fptr)
+         !$omp OMPLOOP collapse(1) DEVICEPTR(fptr)
          do i1=lbounds_(1), ubounds(1)
-            fptr_dev(i1) = init_value
+            fptr(i1) = init_value
          enddo
       endif
    else
@@ -70,13 +73,16 @@
    if (c_associated(cptr_dev)) then
       call c_f_pointer(cptr_dev, fptr, shape=sizes)
       call register_allocation(cptr=cptr_dev, bytes=bytes, dev_id_used=dev_id_, dev_id=dev_id, label=label)
-      fptr_dev(lbounds_(1):,lbounds_(2):) => fptr
+      ! the bounds on the local pointer, which the fill names: nvfortran's OpenMP is_device_ptr faults on a
+      ! pointer dummy (szaghi/FUNDAL#13)
+      fptr(lbounds_(1):,lbounds_(2):) => fptr
+      fptr_dev => fptr
       if (present(init_value)) then
-         !$acc parallel loop collapse(2) DEVICEVAR(fptr_dev)
-         !$omp OMPLOOP collapse(2) DEVICEPTR(fptr_dev)
+         !$acc parallel loop collapse(2) DEVICEVAR(fptr)
+         !$omp OMPLOOP collapse(2) DEVICEPTR(fptr)
          do i2=lbounds_(2), ubounds(2)
          do i1=lbounds_(1), ubounds(1)
-            fptr_dev(i1,i2) = init_value
+            fptr(i1,i2) = init_value
          enddo
          enddo
       endif
@@ -115,14 +121,17 @@
    if (c_associated(cptr_dev)) then
       call c_f_pointer(cptr_dev, fptr, shape=sizes)
       call register_allocation(cptr=cptr_dev, bytes=bytes, dev_id_used=dev_id_, dev_id=dev_id, label=label)
-      fptr_dev(lbounds_(1):,lbounds_(2):,lbounds_(3):) => fptr
+      ! the bounds on the local pointer, which the fill names: nvfortran's OpenMP is_device_ptr faults on a
+      ! pointer dummy (szaghi/FUNDAL#13)
+      fptr(lbounds_(1):,lbounds_(2):,lbounds_(3):) => fptr
+      fptr_dev => fptr
       if (present(init_value)) then
-         !$acc parallel loop collapse(3) DEVICEVAR(fptr_dev)
-         !$omp OMPLOOP collapse(3) DEVICEPTR(fptr_dev)
+         !$acc parallel loop collapse(3) DEVICEVAR(fptr)
+         !$omp OMPLOOP collapse(3) DEVICEPTR(fptr)
          do i3=lbounds_(3), ubounds(3)
          do i2=lbounds_(2), ubounds(2)
          do i1=lbounds_(1), ubounds(1)
-            fptr_dev(i1,i2,i3) = init_value
+            fptr(i1,i2,i3) = init_value
          enddo
          enddo
          enddo
@@ -162,15 +171,18 @@
    if (c_associated(cptr_dev)) then
       call c_f_pointer(cptr_dev, fptr, shape=sizes)
       call register_allocation(cptr=cptr_dev, bytes=bytes, dev_id_used=dev_id_, dev_id=dev_id, label=label)
-      fptr_dev(lbounds_(1):,lbounds_(2):,lbounds_(3):,lbounds_(4):) => fptr
+      ! the bounds on the local pointer, which the fill names: nvfortran's OpenMP is_device_ptr faults on a
+      ! pointer dummy (szaghi/FUNDAL#13)
+      fptr(lbounds_(1):,lbounds_(2):,lbounds_(3):,lbounds_(4):) => fptr
+      fptr_dev => fptr
       if (present(init_value)) then
-         !$acc parallel loop collapse(4) DEVICEVAR(fptr_dev)
-         !$omp OMPLOOP collapse(4) DEVICEPTR(fptr_dev)
+         !$acc parallel loop collapse(4) DEVICEVAR(fptr)
+         !$omp OMPLOOP collapse(4) DEVICEPTR(fptr)
          do i4=lbounds_(4), ubounds(4)
          do i3=lbounds_(3), ubounds(3)
          do i2=lbounds_(2), ubounds(2)
          do i1=lbounds_(1), ubounds(1)
-            fptr_dev(i1,i2,i3,i4) = init_value
+            fptr(i1,i2,i3,i4) = init_value
          enddo
          enddo
          enddo
@@ -211,16 +223,19 @@
    if (c_associated(cptr_dev)) then
       call c_f_pointer(cptr_dev, fptr, shape=sizes)
       call register_allocation(cptr=cptr_dev, bytes=bytes, dev_id_used=dev_id_, dev_id=dev_id, label=label)
-      fptr_dev(lbounds_(1):,lbounds_(2):,lbounds_(3):,lbounds_(4):,lbounds_(5):) => fptr
+      ! the bounds on the local pointer, which the fill names: nvfortran's OpenMP is_device_ptr faults on a
+      ! pointer dummy (szaghi/FUNDAL#13)
+      fptr(lbounds_(1):,lbounds_(2):,lbounds_(3):,lbounds_(4):,lbounds_(5):) => fptr
+      fptr_dev => fptr
       if (present(init_value)) then
-         !$acc parallel loop collapse(5) DEVICEVAR(fptr_dev)
-         !$omp OMPLOOP collapse(5) DEVICEPTR(fptr_dev)
+         !$acc parallel loop collapse(5) DEVICEVAR(fptr)
+         !$omp OMPLOOP collapse(5) DEVICEPTR(fptr)
          do i5=lbounds_(5), ubounds(5)
          do i4=lbounds_(4), ubounds(4)
          do i3=lbounds_(3), ubounds(3)
          do i2=lbounds_(2), ubounds(2)
          do i1=lbounds_(1), ubounds(1)
-            fptr_dev(i1,i2,i3,i4,i5) = init_value
+            fptr(i1,i2,i3,i4,i5) = init_value
          enddo
          enddo
          enddo
@@ -262,17 +277,20 @@
    if (c_associated(cptr_dev)) then
       call c_f_pointer(cptr_dev, fptr, shape=sizes)
       call register_allocation(cptr=cptr_dev, bytes=bytes, dev_id_used=dev_id_, dev_id=dev_id, label=label)
-      fptr_dev(lbounds_(1):,lbounds_(2):,lbounds_(3):,lbounds_(4):,lbounds_(5):,lbounds_(6):) => fptr
+      ! the bounds on the local pointer, which the fill names: nvfortran's OpenMP is_device_ptr faults on a
+      ! pointer dummy (szaghi/FUNDAL#13)
+      fptr(lbounds_(1):,lbounds_(2):,lbounds_(3):,lbounds_(4):,lbounds_(5):,lbounds_(6):) => fptr
+      fptr_dev => fptr
       if (present(init_value)) then
-         !$acc parallel loop collapse(6) DEVICEVAR(fptr_dev)
-         !$omp OMPLOOP collapse(6) DEVICEPTR(fptr_dev)
+         !$acc parallel loop collapse(6) DEVICEVAR(fptr)
+         !$omp OMPLOOP collapse(6) DEVICEPTR(fptr)
          do i6=lbounds_(6), ubounds(6)
          do i5=lbounds_(5), ubounds(5)
          do i4=lbounds_(4), ubounds(4)
          do i3=lbounds_(3), ubounds(3)
          do i2=lbounds_(2), ubounds(2)
          do i1=lbounds_(1), ubounds(1)
-            fptr_dev(i1,i2,i3,i4,i5,i6) = init_value
+            fptr(i1,i2,i3,i4,i5,i6) = init_value
          enddo
          enddo
          enddo
@@ -315,10 +333,13 @@
    if (c_associated(cptr_dev)) then
       call c_f_pointer(cptr_dev, fptr, shape=sizes)
       call register_allocation(cptr=cptr_dev, bytes=bytes, dev_id_used=dev_id_, dev_id=dev_id, label=label)
-      fptr_dev(lbounds_(1):,lbounds_(2):,lbounds_(3):,lbounds_(4):,lbounds_(5):,lbounds_(6):,lbounds_(7):) => fptr
+      ! the bounds on the local pointer, which the fill names: nvfortran's OpenMP is_device_ptr faults on a
+      ! pointer dummy (szaghi/FUNDAL#13)
+      fptr(lbounds_(1):,lbounds_(2):,lbounds_(3):,lbounds_(4):,lbounds_(5):,lbounds_(6):,lbounds_(7):) => fptr
+      fptr_dev => fptr
       if (present(init_value)) then
-         !$acc parallel loop collapse(7) DEVICEVAR(fptr_dev)
-         !$omp OMPLOOP collapse(7) DEVICEPTR(fptr_dev)
+         !$acc parallel loop collapse(7) DEVICEVAR(fptr)
+         !$omp OMPLOOP collapse(7) DEVICEPTR(fptr)
          do i7=lbounds_(7), ubounds(7)
          do i6=lbounds_(6), ubounds(6)
          do i5=lbounds_(5), ubounds(5)
@@ -326,7 +347,7 @@
          do i3=lbounds_(3), ubounds(3)
          do i2=lbounds_(2), ubounds(2)
          do i1=lbounds_(1), ubounds(1)
-            fptr_dev(i1,i2,i3,i4,i5,i6,i7) = init_value
+            fptr(i1,i2,i3,i4,i5,i6,i7) = init_value
          enddo
          enddo
          enddo
